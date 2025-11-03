@@ -231,7 +231,7 @@ void test_global_results(core_results *results)
 
 void core1_func(void)
 {
-    iterate(&global_results); // TODO: Fix the errors its running this
+    iterate((void*)global_results); // Fixed: global_results is already a pointer
     core1_finished = true;
 }
 
@@ -243,7 +243,8 @@ void core_start_parallel(ee_u16 core_index, core_results *results)
     if (core_index == 1)
     {
         ee_printf("Starting core 1 iterations\n");
-        global_results = (volatile core_results*) &results;
+        core1_finished = false; // Reset flag before launching
+        global_results = (volatile core_results*) results; // Fixed: results is already a pointer
         multicore_launch_core1(core1_func);
         // test_global_results(results);
 
@@ -251,7 +252,7 @@ void core_start_parallel(ee_u16 core_index, core_results *results)
     else
     {
         ee_printf("Starting core 0 iterations\n");
-        iterate(&results);
+        iterate(results); // Fixed: results is already a pointer
     }
 }
 
@@ -260,12 +261,13 @@ void core_start_parallel(ee_u16 core_index, core_results *results)
 */
 void core_end_parallel(ee_u16 core_index)
 {
-    
-    ee_printf("Core %d finished - %d \n", core_index, core1_finished);
-    // while(!core1_finished)
-    // {
-    //     tight_loop_contents(); // RP2040 specific NO-OP
-    // }
-    // // Reset core 1 after parallel execution
-    // multicore_reset_core1(); // TODO: remove for timing reasons later on
+    if (core_index == 1)
+    {
+        // Wait for core 1 to finish
+        while(!core1_finished)
+        {
+            tight_loop_contents(); // RP2040 specific NO-OP
+        }
+    }
+    ee_printf("Core %d finished\n", core_index);
 }
