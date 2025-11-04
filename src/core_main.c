@@ -48,6 +48,11 @@ void *iterate(void *pres)
 
     for (i = 0; i < iterations; i++)
     {
+        /* Progress reporting every 100 iterations (note: affects timing) */
+        if (((i + 1) % 100U) == 0U)
+        {
+            ee_printf("Progress: %lu/%lu\n", (unsigned long)(i + 1), (unsigned long)iterations);
+        }
         crc = core_bench_list(res, 1);
         res->crc = crcu16(crc, res->crc);
         crc = core_bench_list(res, -1);
@@ -224,6 +229,12 @@ for (i = 0; i < MULTITHREAD; i++)
             iterate(&results[0]);
             stop_time();
             secs_passed = time_in_secs(get_time());
+            /* Diagnostic: show elapsed seconds measured by the timer during calibration */
+#if HAS_FLOAT
+            ee_printf("Calibration secs_passed: %f\n", secs_passed);
+#else
+            ee_printf("Calibration secs_passed: %d\n", (int)secs_passed);
+#endif
         }
         /* now we know it executes for at least 1 sec, set actual run time at about 10 secs */
         divisor = (ee_u32)secs_passed;
@@ -232,6 +243,8 @@ for (i = 0; i < MULTITHREAD; i++)
         results[0].iterations *= 1 + 10 / divisor;
     }
     /* perform actual benchmark */
+    /* Announce total iterations before entering timed section */
+    ee_printf("Total iterations to run: %lu\n", (unsigned long)results[0].iterations);
     start_time();
 #if (MULTITHREAD > 1)
     if (default_num_contexts < MULTITHREAD)

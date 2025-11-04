@@ -30,7 +30,7 @@ project(Coremark-RP2040 C CXX ASM)
 pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
-file (GLOB all_SRCS "${PROJECT_SOURCE_DIR}/src/*.c" "${PROJECT_SOURCE_DIR}/src/*.h")
+file (GLOB all_SRCS "${PROJECT_SOURCE_DIR}/src/*.c" "${PROJECT_SOURCE_DIR}/src/*.h" "${PROJECT_SOURCE_DIR}/src/*.S")
 add_executable(${PROJECT_NAME} ${all_SRCS})
 
 pico_set_program_name(${PROJECT_NAME} "Coremark-RP2040")
@@ -38,6 +38,8 @@ pico_set_program_name(${PROJECT_NAME} "Coremark-RP2040")
 
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
+
+pico_set_binary_type(${PROJECT_NAME} copy_to_ram)
 
 # Add pico_stdlib library which aggregates commonly used features
 # Add any user requested libraries
