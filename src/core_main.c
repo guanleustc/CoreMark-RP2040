@@ -20,6 +20,7 @@ Original Author: Shay Gal-on
 	This file contains the framework to acquire a block of memory, seed initial parameters, tun t he benchmark and report the results.
 */
 #include "coremark.h"
+#include "hardware/timer.h"
 
 /* Function: iterate
 	Run the benchmark for a specified number of iterations.
@@ -112,6 +113,16 @@ MAIN_RETURN_TYPE main(int argc, char *argv[])
 #endif
     /* first call any initializations needed */
     portable_init(&(results[0].port), &argc, argv);
+
+
+    // Disable DBGPAUSE so timer continues during debug halt
+    // Clear bit 1 (DBG0) to allow timer to run when processor 0 is halted
+    // Clear bit 2 (DBG1) to allow timer to run when processor 1 is halted
+    timer_hw_t *timer = PICO_DEFAULT_TIMER_INSTANCE();
+    timer->dbgpause = 0;  // Clear both DBG0 and DBG1 bits
+    ee_printf("[Setup] Timer DBGPAUSE disabled - timer will continue during debug halt\n");
+    
+    
     /* First some checks to make sure benchmark will run ok */
     if (sizeof(struct list_head_s) > 128)
     {
